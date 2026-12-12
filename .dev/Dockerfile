@@ -1,17 +1,21 @@
-FROM mcr.microsoft.com/devcontainers/python:1-3.13-bookworm
 
-# Install Node.js and npm (pinned to LTS version 22.x)
+FROM mcr.microsoft.com/devcontainers/python:1-3.11-bookworm
+
+# Install Node.js 22
 USER root
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
-    apt-get install -y nodejs=22.* && \
+    apt-get install -y nodejs && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-#COPY requirements.in /tmp/requirements.in
+# Copy Python requirements
 COPY requirements.txt /tmp/requirements.txt
+
+# Switch to non-root user
 USER vscode
 ENV PATH=/home/vscode/.local/bin:$PATH
 
-RUN pip install --user -r /tmp/requirements.txt
+# Install dependencies
+RUN pip install --user --no-cache-dir -r /tmp/requirements.txt
 
 EXPOSE 10000
